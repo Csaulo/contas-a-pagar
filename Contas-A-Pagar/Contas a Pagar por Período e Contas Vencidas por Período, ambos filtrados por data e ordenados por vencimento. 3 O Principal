@@ -1,0 +1,35 @@
+import javax.swing.JOptionPane;
+
+public class RelatorioContasPorPeriodo {
+
+    public static void exibir(
+            int[] datas,
+    String[] documentos,
+    String[] beneficiarios,
+    String[] descricoes,
+    double[] saldos,
+    int totalDeContas,
+    int dataInicio,
+    int dataFim
+    ) {
+        String mensagem = "Comércio - Contas a Pagar por Período\n\n"
+                +  "Vencimento |
+                    Valor |
+                    Documento |
+                    Descrição |
+                    Beneficiário\n";
+
+        for (int i = 0; i < totalDeContas; i++) {
+            boolean noPeriodo = datas[i] >= dataInicio && datas[i] <= dataFim;
+            if (noPeriodo && saldos[i] > 0) {
+                mensagem += datas[i] + " | "
+                        + saldos[i] + " | "
+                        + documentos[i] + " | "
+                        + descricoes[i] + " | "
+                        + beneficiarios[i] + "\n";
+            }
+        }
+
+        JOptionPane.showMessageDialog(null, mensagem);
+    }
+}

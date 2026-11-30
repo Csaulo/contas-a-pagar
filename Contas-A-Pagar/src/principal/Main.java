@@ -1,5 +1,8 @@
+package principal;
+
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
+import validar.Validar;
 
 public class Main {
 
@@ -104,7 +107,7 @@ public class Main {
 
         documento = documento.trim();
 
-        if (!validarTexto(documento)) {
+        if (!Validar.validarTexto(documento)) {
             JOptionPane.showMessageDialog(null, "Documento inválido!");
             return;
         }
@@ -122,7 +125,7 @@ public class Main {
         }
         descricao = descricao.trim();
 
-        if (!validarTexto(descricao)) {
+        if (!Validar.validarTexto(descricao)) {
             JOptionPane.showMessageDialog(null, "Descrição inválida!");
             return;
         }
@@ -134,7 +137,7 @@ public class Main {
             return;
         }
         beneficiario = beneficiario.trim();
-        if (!validarTexto(beneficiario)) {
+        if (!Validar.validarTexto(beneficiario)) {
             JOptionPane.showMessageDialog(null, "Beneficiário inválido!");
             return;
         }
@@ -146,26 +149,31 @@ public class Main {
             return;
         }
 
-        if (!validarValor(entradaValor)) {
+        if (!Validar.validarValor(entradaValor)) {
             JOptionPane.showMessageDialog(null, "Valor inválido!");
             return;
         }
 
-        double valor = Double.parseDouble(entradaValor);
+        double valor = Validar.parseValor(entradaValor);
 
         String entradaData = JOptionPane.showInputDialog(
-                "Digite o vencimento (AAAA-MM-DD):");
+                "Digite o vencimento (DD/MM/AAAA ou AAAA-MM-DD):");
 
         if (entradaData == null) {
             return;
         }
 
-        if (!validarData(entradaData)) {
+        if (!Validar.validarData(entradaData)) {
             JOptionPane.showMessageDialog(null, "Data inválida!");
             return;
         }
 
-        LocalDate vencimento = LocalDate.parse(entradaData);
+        LocalDate vencimento = Validar.parseData(entradaData);
+
+        if (!Validar.lerSimNao("Confirma a inclusão da conta (S/N)?")) {
+            JOptionPane.showMessageDialog(null, "Inclusão cancelada.");
+            return;
+        }
 
         documentos[quantidade] = documento;
         descricoes[quantidade] = descricao;
@@ -216,7 +224,7 @@ public class Main {
             return;
         }
 
-        int posicao = localizarConta(documento);
+        int posicao = localizarConta(documento.trim());
 
         if (posicao == -1) {
             JOptionPane.showMessageDialog(null, "Despesa não encontrada!");
@@ -242,12 +250,12 @@ public class Main {
             return;
         }
 
-        if (!validarValor(entradaPagamento)) {
+        if (!Validar.validarValor(entradaPagamento)) {
             JOptionPane.showMessageDialog(null, "Valor inválido!");
             return;
         }
 
-        double pagamento = Double.parseDouble(entradaPagamento);
+        double pagamento = Validar.parseValor(entradaPagamento);
         if (pagamento <= 0) {
             JOptionPane.showMessageDialog(null,
                     "O pagamento deve ser maior que zero!");
@@ -257,6 +265,11 @@ public class Main {
         if (pagamento > saldoDevedor[posicao]) {
             JOptionPane.showMessageDialog(null,
                     "O pagamento não pode ultrapassar o saldo devedor!");
+            return;
+        }
+
+        if (!Validar.lerSimNao("Confirma a baixa de R$ " + pagamento + " (S/N)?")) {
+            JOptionPane.showMessageDialog(null, "Baixa cancelada.");
             return;
         }
 
@@ -283,7 +296,7 @@ public class Main {
             return;
         }
 
-        int posicao = localizarConta(documento);
+        int posicao = localizarConta(documento.trim());
 
         if (posicao == -1) {
             JOptionPane.showMessageDialog(null, "Conta não encontrada!");
@@ -298,13 +311,7 @@ public class Main {
                 + "\nSaldo devedor: R$ " + saldoDevedor[posicao]
                 + "\nVencimento: " + vencimentos[posicao]);
 
-        int resposta = JOptionPane.showConfirmDialog(
-                null,
-                "Deseja realmente excluir esta conta?",
-                "Confirmação",
-                JOptionPane.YES_NO_CANCEL_OPTION);
-
-        if (resposta != JOptionPane.YES_OPTION) {
+        if (!Validar.lerSimNao("Deseja realmente excluir esta conta (S/N)?")) {
             return;
         }
 
@@ -389,7 +396,7 @@ public class Main {
             return;
         }
 
-        switch (opcaoPesquisa) {
+        switch (opcaoPesquisa.trim()) {
             case "1":
                 pesquisarPorDocumento();
                 break;
@@ -410,7 +417,7 @@ public class Main {
             return;
         }
 
-        int posicao = localizarConta(documento);
+        int posicao = localizarConta(documento.trim());
 
         if (posicao == -1) {
             JOptionPane.showMessageDialog(null,
@@ -490,89 +497,5 @@ public class Main {
         }
 
         return "Pendente";
-    }
-
-    static boolean validarValor(String entrada) {
-
-        if (entrada == null || entrada.trim().isEmpty()) {
-            return false;
-        }
-
-        try {
-            double valor = Double.parseDouble(entrada);
-            return valor > 0 && Double.isFinite(valor);
-
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    static boolean validarData(String entrada) {
-
-        if (entrada == null || entrada.length() != 10) {
-            return false;
-        }
-
-        if (entrada.charAt(4) != '-' || entrada.charAt(7) != '-') {
-            return false;
-        }
-
-        for (int i = 0; i < entrada.length(); i++) {
-            char c = entrada.charAt(i);
-
-            if (i != 4 && i != 7) {
-                if (c < '0' || c > '9') {
-                    return false;
-                }
-            }
-        }
-
-        try {
-            LocalDate.parse(entrada);
-            return true;
-        } catch (java.time.format.DateTimeParseException e) {
-            return false;
-        }
-    }
-
-    static boolean validarInteiro(String entrada) {
-
-        if (entrada == null || entrada.isEmpty()) {
-            return false;
-        }
-
-        for (int i = 0; i < entrada.length(); i++) {
-            char c = entrada.charAt(i);
-
-            if (c < '0' || c > '9') {
-                return false;
-            }
-        }
-
-        try {
-            Integer.parseInt(entrada);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    static boolean validarSN(String entrada) {
-
-        if (entrada == null || entrada.isEmpty()) {
-            return false;
-        }
-
-        return entrada.equalsIgnoreCase("S")
-                || entrada.equalsIgnoreCase("N");
-    }
-
-    static boolean validarTexto(String entrada) {
-
-        if (entrada == null || entrada.trim().isEmpty()) {
-            return false;
-        }
-
-        return true;
     }
 }

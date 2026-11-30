@@ -1,0 +1,34 @@
+static void mostrarPorPeriodo(LocalDate inicio, LocalDate fim,boolean apenasVencidas,String titulo) {
+    int[] indices = new int[quantidade];
+      int total = 0;
+        
+LocalDate hoje = LocalDate.now();
+
+    for (int i = 0; i < quantidade; i++) {
+        boolean noPeriodo = !vencimentos[i].isBefore(inicio) && !vencimentos[i].isAfter(fim);
+          boolean temSaldo = saldoDevedor[i] > 0;
+               boolean vencida = !apenasVencidas || vencimentos[i].isBefore(hoje);
+
+        if (noPeriodo && temSaldo && vencida) {
+            indices[total] = i;
+            total++;
+        }
+    }
+
+    for (int i = 0; i < total - 1; i++) {
+        for (int j = i + 1; j < total; j++) {
+            if (vencimentos[indices[j]].isBefore(vencimentos[indices[i]])) {
+           int aux = indices[i];
+               indices[i] = indices[j];
+                      indices[j] = aux;
+            }
+        }
+    }
+
+    if (total == 0) {
+        JOptionPane.showMessageDialog(null, titulo + "\n\nNenhuma conta encontrada.");
+        return;
+    
+
+}
+

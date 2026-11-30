@@ -1,0 +1,27 @@
+static void relatorioContasVencidasPorPeriodo() {
+    String iniTexto = JOptionPane.showInputDialog("Data inicial (aaaa-mm-dd):");
+    if (iniTexto == null) {
+    return;
+  }
+    if (!validarData(iniTexto)) {
+        JOptionPane.showMessageDialog(null, "Data inicial inválida!");
+        return;
+}
+
+    String fimTexto = JOptionPane.showInputDialog("Data final (aaaa-mm-dd):");
+    if (fimTexto == null) {
+        return;
+    }
+    if (!validarData(fimTexto)) {
+        JOptionPane.showMessageDialog(null, "Data final inválida!");
+  return;
+    }
+    LocalDate inicio = LocalDate.parse(iniTexto);
+    LocalDate fim = LocalDate.parse(fimTexto);
+    if (fim.isBefore(Inicio)) {
+        JOptionPane.showMessageDialog(null, "ultima data menor que a data inicial!");
+        return;
+    }
+
+    mostrarPorPeriodo(inicio, fim, true, "CONTAS VENCIDAS POR PERÍODO");
+}

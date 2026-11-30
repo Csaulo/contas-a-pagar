@@ -1,0 +1,12 @@
+String mensagem = titulo + "\n\n";
+    for (int i = 0; i < total; i++) {
+        int pos = indices[i];
+        mensagem += "Vencimento:" + vencimentos[pos]
+                + " | Saldo: R$" + saldoDevedor[pos]
+                  +    " | Doc:" + documentos[pos]
+                    +      " | Descrição:" + descricoes[pos]
+                      +        " | Beneficiário:" + beneficiarios[pos]
+                        +          "\n";
+    }
+ JOptionPane.showMessageDialog(null, mensagem);
+}
